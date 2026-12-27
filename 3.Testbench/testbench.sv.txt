@@ -1,0 +1,43 @@
+`timescale 1ns/1ps
+
+module tb;
+
+reg reset, enable, input_a, input_b;
+wire output_y;
+reg expected_y;
+integer i;
+
+digital_controller dut (
+    .reset(reset),
+    .enable(enable),
+    .input_a(input_a),
+    .input_b(input_b),
+    .output_y(output_y)
+);
+
+initial begin
+
+    $dumpfile("dump.vcd");
+    $dumpvars(0, tb);
+
+    for (i = 0; i < 16; i = i + 1) begin
+
+        {reset, enable, input_a, input_b} = i[3:0];
+
+        expected_y = (~reset) & enable & input_a & input_b;
+
+        #10;
+
+        if (output_y === expected_y)
+            $display("PASS: R=%b E=%b A=%b B=%b Y=%b",
+                     reset, enable, input_a, input_b, output_y);
+        else
+            $display("FAIL: R=%b E=%b A=%b B=%b Y=%b",
+                     reset, enable, input_a, input_b, output_y);
+
+    end
+
+    $finish;
+end
+
+endmodule
